@@ -1,5 +1,5 @@
 // sw.js
-const CACHE_NAME = 'calistung-tkb-v1';
+const CACHE_NAME = 'calistung-tkb-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -21,7 +21,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activate: bersihkan cache versi lama
+// Activate: bersihkan cache versi lama (v1)
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -33,11 +33,10 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: lewati request ke Supabase & API Function, gunakan cache fallback untuk aset lokal
+// Fetch: lewati request API dinamis (/api/* termasuk /api/tts & /api/generate, serta Supabase)
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Jangan cache request API dinamis (/api/* atau Supabase)
   if (
     event.request.method !== 'GET' ||
     url.pathname.startsWith('/api/') ||
