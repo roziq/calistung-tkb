@@ -1,7 +1,7 @@
 {
-  "name": "Misi Belajar Sakti & Sofia",
-  "short_name": "Sakti & Sofia",
-  "description": "Aplikasi belajar interaktif membaca, menulis, EYD, dan logika matematika untuk Adik Sakti (TK B) dan Kakak Sofia (Kelas 4 SD).",
+  "name": "Banawa Sekar • Misi Belajar Sakti & Sofia",
+  "short_name": "Banawa Sekar",
+  "description": "Aplikasi belajar interaktif untuk Muhammad Banawa Sakti (TK B) dan Sofia Adzillah Sekar (Kelas 4 SD).",
   "start_url": "/index.html",
   "display": "standalone",
   "background_color": "#020617",
@@ -9,9 +9,9 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/icons/banawasekar-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
