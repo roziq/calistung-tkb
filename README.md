@@ -1,3 +1,8 @@
+Berikut pembaruan lengkap file **`README.md`** untuk repositori `roziq/calistung-tkb` agar mencerminkan arsitektur terbaru **Misi Belajar Sakti & Sofia** (2 profil jenjang: **Adik Sakti — TK B** dan **Kakak Sofia — Kelas 4 SD**), dukungan AI Generator multi-jenjang, serta kredit lengkap.
+
+Silakan timpa file **`README.md`** di GitHub dengan teks berikut:
+
+```markdown
 # 🚀 Misi Belajar Sakti & Sofia (TK B & Kelas 4 SD)
 
 Aplikasi web edukasi interaktif berbasis **Progressive Web App (PWA)** yang dirancang khusus untuk mendampingi sesi belajar harian dua jenjang dalam satu aplikasi:
@@ -56,3 +61,30 @@ calistung-tkb/
     └── api/
         ├── generate.js        # Cloudflare Function proxy ke Gemini API (TK B & SD 4)
         └── tts.js             # Cloudflare Function proxy Text-to-Speech Indonesia
+
+```
+
+---
+
+## ⚙️ Pengaturan Deployment (Cloudflare Pages & Supabase)
+
+1. **Database Supabase:**
+Pastikan tabel `materi_calistung` dan `log_sesi` memiliki kolom `jenjang` (`'tk_b'` untuk Sakti, `'sd_4'` untuk Sofia) serta kebijakan *Row Level Security (RLS)* yang sesuai.
+2. **Environment Variables di Cloudflare Pages:**
+Masuk ke **Settings → Environment variables (Production)** pada proyek Cloudflare Pages dan tambahkan:
+* `GEMINI_API_KEY`: API Key dari Google AI Studio.
+* `ADMIN_PIN`: PIN angka untuk membuka `admin.html`.
+
+
+
+---
+
+## ❤️ Kredit
+
+Didedikasikan khusus untuk menemani perjalanan belajar **Adik Sakti** dan **Kakak Sofia**.
+
+**Created with ❤️ by Roziq**
+
+```
+
+```
