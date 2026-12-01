@@ -1,0 +1,28 @@
+/* css/custom.css */
+body {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior-y: contain;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+canvas {
+  touch-action: none;
+}
+
+/* Efek tekstur halus pada papan pasir digital */
+.sand-board {
+  background-color: #291d12;
+  background-image: radial-gradient(rgba(251, 191, 36, 0.14) 1px, transparent 0);
+  background-size: 14px 14px;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.9); opacity: 0.5; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-pop {
+  animation: popIn 0.22s ease-out forwards;
+}
