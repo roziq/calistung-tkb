@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Misi Belajar • TK B & Kelas 4 SD</title>
+  <title>Misi Belajar Sakti & Sofia</title>
 
   <!-- Konfigurasi PWA -->
   <meta name="theme-color" content="#0f172a" />
@@ -32,15 +32,15 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <button onclick="selectProfile('tk_b')" class="group bg-slate-950 hover:bg-blue-950/50 border-2 border-slate-800 hover:border-blue-500 rounded-2xl p-5 text-center transition active:scale-95">
-          <span class="text-5xl block mb-2">🧒</span>
-          <span class="block font-extrabold text-base text-blue-400">Adik (TK B)</span>
+          <span class="text-5xl block mb-2">👦</span>
+          <span class="block font-extrabold text-base text-blue-400">Sakti (TK B)</span>
           <span class="block text-[11px] text-slate-400 mt-1">Suku Kata, Papan Pasir & Hitung Dasar</span>
           <span id="previewStarsTk" class="inline-block mt-3 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-xs font-bold">⭐ 0</span>
         </button>
 
         <button onclick="selectProfile('sd_4')" class="group bg-slate-950 hover:bg-emerald-950/50 border-2 border-slate-800 hover:border-emerald-500 rounded-2xl p-5 text-center transition active:scale-95">
           <span class="text-5xl block mb-2">👧</span>
-          <span class="block font-extrabold text-base text-emerald-400">Kakak (Kelas 4)</span>
+          <span class="block font-extrabold text-base text-emerald-400">Sofia (Kelas 4)</span>
           <span class="block text-[11px] text-slate-400 mt-1">Kalimat S-P-O-K, Detektif EYD & Logika</span>
           <span id="previewStarsSd" class="inline-block mt-3 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-xs font-bold">⭐ 0</span>
         </button>
@@ -56,12 +56,12 @@
   <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
     <div>
       <div class="flex items-center gap-2">
-        <h1 id="appTitle" class="text-sm sm:text-base font-extrabold tracking-wide text-amber-400">🚀 MISI CALISTUNG</h1>
+        <h1 id="appTitle" class="text-sm sm:text-base font-extrabold tracking-wide text-amber-400">🚀 MISI SAKTI</h1>
         <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
       </div>
       <div class="flex items-center gap-2 mt-1 flex-wrap">
         <button onclick="openProfilePicker()" id="profileBadgeBtn" class="bg-blue-600/20 text-blue-300 border border-blue-500/40 text-[11px] font-bold px-2 py-0.5 rounded-lg hover:bg-blue-600/30">
-          🧒 Adik (TK B) ▾
+          👦 Sakti (TK B) ▾
         </button>
         <select id="levelSelect" onchange="changeLevel(this.value)" aria-label="Pilih Level" class="bg-slate-800 text-[11px] font-bold text-slate-200 rounded-lg px-2 py-0.5 border border-slate-700">
           <option value="1">Level 1 (Dasar)</option>
@@ -223,7 +223,7 @@
   <!-- FOOTER & KREDIT -->
   <footer class="text-center text-[11px] text-slate-500 py-3 space-y-1">
     <p id="footerTip">Sesi ideal: 10–15 menit per hari didampingi orang tua</p>
-    <p class="text-slate-400 font-medium">Created with ❤️ by Roziq</p>
+    <p class="text-slate-400 font-medium">Untuk Adik <span class="text-blue-400 font-bold">Sakti</span> &amp; Kakak <span class="text-emerald-400 font-bold">Sofia</span> • Created with ❤️ by Roziq</p>
   </footer>
 
   <!-- SCRIPTS APLIKASI & REGISTRASI PWA -->
