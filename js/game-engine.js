@@ -8,6 +8,9 @@ let totalStars = Number(localStorage.getItem('calistung_stars') || 0);
 let timerSeconds = 600;
 let timerInterval = null;
 
+// State Audio
+let currentAudio = null;
+
 // State Soal Aktif
 let currentBaca = null;
 let selectedSyllables = [];
@@ -20,15 +23,39 @@ let currentHitung = null;
 let hitungMistakeMade = false;
 let hitungSolved = false;
 
-// --- SUARA (WEB SPEECH API) ---
+// --- SUARA BAHASA INDONESIA (/api/tts + FALLBACK OFFLINE) ---
 function speak(text) {
+  if (!text) return;
+
+  // Hentikan audio sebelumnya jika anak mengetuk tombol dengan cepat
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'id-ID';
-    utter.rate = 0.85;
-    window.speechSynthesis.speak(utter);
   }
+
+  // Prioritaskan endpoint /api/tts agar pasti logat Bahasa Indonesia natural di semua HP/PC
+  const audio = new Audio(`/api/tts?q=${encodeURIComponent(text)}`);
+  currentAudio = audio;
+
+  audio.play().catch(() => {
+    // Cadangan offline: gunakan Web Speech bawaan perangkat jika sedang tanpa internet
+    if ('speechSynthesis' in window) {
+      const voices = window.speechSynthesis.getVoices();
+      const idVoice =
+        voices.find((v) => v.lang.toLowerCase().includes('id-id')) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith('id')) ||
+        voices.find((v) => v.name.toLowerCase().includes('indonesia'));
+
+      const utter = new SpeechSynthesisUtterance(text);
+      if (idVoice) utter.voice = idVoice;
+      utter.lang = 'id-ID';
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+  });
 }
 
 // --- INISIALISASI & SINKRONISASI SUPABASE ---
@@ -264,7 +291,7 @@ function pickSyllable(syl) {
       bacaSolved = true;
       document.getElementById('bacaFeedback').textContent = `🎉 Hebat! Ini kata "${k.kata_utuh}"`;
       recordAttempt(currentBaca, !bacaMistakeMade, `Baca: ${k.kata_utuh}`, 1);
-      setTimeout(() => speak(k.kata_utuh.toLowerCase()), 450);
+      setTimeout(() => speak(k.kata_utuh.toLowerCase()), 550);
     }
   } else {
     bacaMistakeMade = true;
