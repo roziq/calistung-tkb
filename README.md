@@ -1,36 +1,58 @@
-# 🚀 Misi Calistung TK B (Play & Learn)
+# 🚀 Misi Belajar Sakti & Sofia (TK B & Kelas 4 SD)
 
-Aplikasi web interaktif berbasis permainan multisensori untuk mendampingi anak usia TK B (5–6 tahun) belajar **Membaca (Fonik & Suku Kata)**, **Menulis (Papan Pasir Taktil)**, dan **Berhitung (Objek Konkret)**.
-
-Dibangun dengan arsitektur ringan (*zero build-step*) menggunakan **HTML5, Tailwind CSS, Vanilla JavaScript**, **Supabase** sebagai database dinamis, serta **Cloudflare Pages Functions** untuk menjalankan **AI Generator Materi Otomatis** berbasis Gemini API secara aman.
-
----
-
-## 🧠 Landasan Pedagogis & Desain UX
-
-1. **Berpikir Konkret (Jean Piaget):** Angka dan kata selalu dipasangkan dengan representasi visual benda nyata serta suara pelafalan Bahasa Indonesia (*Web Speech API*).
-2. **ZPD & Sesi Singkat (Lev Vygotsky):** Dilengkapi *timer* fokus 10–15 menit per sesi dan tingkat kesulitan berjenjang (Level 1–3) agar anak tidak cepat lelah atau frustrasi.
-3. **Embodied Cognition & Taktil (Maria Montessori):** Latihan menulis menggunakan kanvas papan pasir digital berukuran besar untuk melatih arah goresan jari sebelum memegang pensil tipis.
-4. **Spaced Repetition Sederhana:** Materi yang masih sering salah otomatis mendapat prioritas lebih tinggi untuk dimunculkan kembali pada sesi berikutnya.
+Aplikasi web edukasi interaktif berbasis **Progressive Web App (PWA)** yang dirancang khusus untuk mendampingi sesi belajar harian dua jenjang dalam satu aplikasi:
+* **👦 Adik Sakti (TK B):** Fokus pada pengenalan fonik suku kata, latihan menulis taktil (*papan pasir*), dan berhitung konkret berbasis visual.
+* **👧 Kakak Sofia (Kelas 4 SD):** Fokus pada penyusunan kalimat efektif berpola S-P-O-K, Detektif EYD & kata baku (KBBI), serta soal cerita logika matematika Kurikulum Merdeka Fase B.
 
 ---
 
-## 📁 Struktur Proyek
+## ✨ Fitur Utama
+
+1. **Pemilih Profil Pemain (`Sakti` vs `Sofia`)**
+   * Satu ikon aplikasi di layar utama HP/laptop dengan pemisahan otomatis untuk bank soal, tingkat kesulitan (*Level 1–3*), riwayat sesi, dan perolehan bintang (`⭐`).
+2. **Tiga Misi Belajar Adaptif per Jenjang**
+   * **Misi 1 — Membaca / Kalimat:** Merangkai suku kata dengan umpan balik suara (Sakti) & menyusun potongan kata acak menjadi kalimat efektif S-P-O-K (Sofia).
+   * **Misi 2 — Menulis / Ejaan EYD:** Papan pasir digital sentuh layar untuk menulis huruf & angka (Sakti) & Detektif EYD untuk menemukan serta memperbaiki kata tidak baku/kapitalisasi (Sofia).
+   * **Misi 3 — Berhitung / Logika:** Penjumlahan & pengurangan berbasis objek konkret (Sakti) & perkalian, pembagian, pecahan senilai, bangun datar, serta soal cerita 2 langkah lengkap dengan pembahasan (Sofia).
+3. **Pengulangan Berjarak (*Spaced Repetition*)**
+   * Soal yang belum dikuasai otomatis muncul lebih sering dibandingkan soal yang sudah berstatus **Lancar**.
+4. **Suara Bahasa Indonesia Natural & Cadangan Offline**
+   * Menggunakan proxy `/api/tts` untuk pelafalan bahasa Indonesia yang jernih di berbagai perangkat, lengkap dengan cadangan *Web Speech API* saat luring (*offline*).
+5. **Panel Orang Tua & AI Generator (`admin.html`)**
+   * Dilindungi PIN orang tua untuk memantau statistik penguasaan anak dan membuat soal baru otomatis sesuai tema kesukaan menggunakan **Google Gemini API**.
+6. **PWA Installable & Offline-Ready**
+   * Dapat dipasang langsung ke *Home Screen* Android, iOS, maupun desktop tanpa bilah peramban.
+
+---
+
+## 🛠️ Arsitektur & Teknologi
+
+* **Frontend:** HTML5, Tailwind CSS, Vanilla JavaScript, HTML5 Canvas
+* **Hosting & Serverless Functions:** Cloudflare Pages (`/api/generate` & `/api/tts`)
+* **Database:** Supabase PostgreSQL (`materi_calistung`, `progres_penguasaan`, `log_sesi`)
+* **AI Engine:** Google Gemini REST API (`gemini-3.8-flash-lite` dengan `thinkingBudget: 0`)
+
+---
+
+## 📂 Struktur Proyek
 
 ```text
 calistung-tkb/
-├── index.html                  # Antarmuka bermain anak (Baca, Tulis, Hitung + Timer Fokus)
-├── admin.html                  # Dashboard orang tua ber-PIN (AI Generator, kelola bank soal, & rekap)
+├── index.html                 # Layar utama pemain (Pemilih Profil Sakti & Sofia)
+├── admin.html                 # Dashboard orang tua & AI Content Generator
+├── manifest.json              # Konfigurasi Progressive Web App (PWA)
+├── sw.js                      # Service Worker untuk caching & dukungan offline
+├── README.md                  # Dokumentasi proyek
 ├── css/
-│   └── custom.css              # Gaya tambahan (anti-zoom layar sentuh, tekstur papan pasir)
+│   └── custom.css             # Gaya papan pasir taktil & animasi antarmuka
+├── icons/
+│   └── icon.svg               # Ikon vektor aplikasi PWA
 ├── js/
-│   ├── config.js               # Inisialisasi client Supabase (URL & Anon Key)
-│   ├── game-engine.js          # Logika penarikan soal dinamis, bobot pengulangan, & audio fonik
-│   ├── canvas-tactile.js       # Modul kanvas layar sentuh untuk latihan menulis huruf/angka
-│   └── admin-panel.js          # Logika PIN, request AI Generator, kurasi preview, & statistik
-├── functions/                  # Cloudflare Pages Functions (Serverless Backend)
-│   └── api/
-│       └── generate.js         # Endpoint POST /api/generate pemanggil Gemini API
-├── supabase/
-│   └── schema.sql              # Skema tabel SQL, RLS policy, dan seed data awal
-└── README.md                   # Dokumentasi arsitektur & panduan deployment
+│   ├── config.js              # Koneksi Supabase Client
+│   ├── canvas-tactile.js      # Mesin kanvas menulis jari untuk papan pasir
+│   ├── game-engine.js         # Logika permainan dual-profil & Spaced Repetition
+│   └── admin-panel.js         # Logika panel admin, filter jenjang, & AI Generator
+└── functions/
+    └── api/
+        ├── generate.js        # Cloudflare Function proxy ke Gemini API (TK B & SD 4)
+        └── tts.js             # Cloudflare Function proxy Text-to-Speech Indonesia
