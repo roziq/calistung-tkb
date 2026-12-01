@@ -66,8 +66,8 @@ export async function onRequestPost(context) {
       };
     }
 
-    // 4. Panggil Gemini 2.5 Flash REST API
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${env.GEMINI_API_KEY}`;
+    // 4. Panggil Gemini 3.8 Flash REST API
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${env.GEMINI_API_KEY}`;
 
     const geminiRes = await fetch(geminiUrl, {
       method: 'POST',
