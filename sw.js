@@ -1,11 +1,12 @@
 // sw.js
-const CACHE_NAME = 'calistung-tkb-v5';
+const CACHE_NAME = 'calistung-tkb-v7';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/admin.html',
   '/manifest.json',
-  '/icons/icon.svg',
+  '/icons/banawasekar.png',
+  '/icons/banawasekar-icon.png',
   '/css/custom.css',
   '/js/config.js',
   '/js/canvas-tactile.js',
