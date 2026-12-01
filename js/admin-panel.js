@@ -1,26 +1,20 @@
 // js/admin-panel.js
-let activePin = sessionStorage.getItem('calistung_admin_pin') || '';
-let previewList = [];
+let adminPin = sessionStorage.getItem('calistung_admin_pin') || '';
+let materialsCache = [];
+let progressCache = {};
 
-// --- AUTENTIKASI PIN SEDERHANA ---
-function checkInitialAuth() {
-  if (activePin) {
-    document.getElementById('pinOverlay').classList.add('hidden');
-    document.getElementById('adminMain').classList.remove('hidden');
-    loadAdminDashboard();
-  }
+if (adminPin) {
+  document.getElementById('pinModal').classList.add('hidden');
+  loadAdminData();
 }
 
-function submitPin(e) {
-  e.preventDefault();
-  const inputPin = document.getElementById('pinInput').value.trim();
-  if (!inputPin) return;
-
-  activePin = inputPin;
-  sessionStorage.setItem('calistung_admin_pin', activePin);
-  document.getElementById('pinOverlay').classList.add('hidden');
-  document.getElementById('adminMain').classList.remove('hidden');
-  loadAdminDashboard();
+function unlockAdmin() {
+  const input = document.getElementById('pinInput').value.trim();
+  if (!input) return alert('Masukkan PIN terlebih dahulu.');
+  adminPin = input;
+  sessionStorage.setItem('calistung_admin_pin', adminPin);
+  document.getElementById('pinModal').classList.add('hidden');
+  loadAdminData();
 }
 
 function lockAdmin() {
@@ -28,28 +22,91 @@ function lockAdmin() {
   location.reload();
 }
 
-// --- TAB NAVIGASI ADMIN ---
-function switchAdminTab(tab) {
-  ['generator', 'bank', 'progres'].forEach(t => {
-    document.getElementById(`panel-${t}`).classList.add('hidden');
-    const btn = document.getElementById(`nav-${t}`);
-    btn.className = 'px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 transition';
-  });
-  document.getElementById(`panel-${tab}`).classList.remove('hidden');
-  document.getElementById(`nav-${tab}`).className =
-    'px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow transition';
+async function loadAdminData() {
+  const { data: materi } = await supabaseClient
+    .from('materi_calistung')
+    .select('*')
+    .order('created_at', { ascending: false });
 
-  if (tab === 'bank') loadBankSoal();
-  if (tab === 'progres') loadProgresAnak();
+  const { data: prog } = await supabaseClient
+    .from('progres_penguasaan')
+    .select('*');
+
+  materialsCache = materi || [];
+  progressCache = {};
+  (prog || []).forEach(p => { progressCache[p.materi_id] = p; });
+
+  const lancarCount = Object.values(progressCache).filter(p => p.status === 'lancar').length;
+  const latihCount = Object.values(progressCache).filter(p => p.status === 'latih_lagi').length;
+
+  document.getElementById('statTotal').textContent = materialsCache.length;
+  document.getElementById('statLancar').textContent = lancarCount;
+  document.getElementById('statLatih').textContent = latihCount;
+
+  renderMaterialList();
 }
 
-// --- AI GENERATOR ---
-async function generateWithAI(e) {
-  e.preventDefault();
+function renderMaterialList() {
+  const jenjangFilter = document.getElementById('filterJenjang').value;
+  const katFilter = document.getElementById('filterKategori').value;
+  const container = document.getElementById('materialList');
+
+  const filtered = materialsCache.filter(m => {
+    const matchJenjang = jenjangFilter === 'all' || (m.jenjang || 'tk_b') === jenjangFilter;
+    const matchKat = katFilter === 'all' || m.kategori === katFilter;
+    return matchJenjang && matchKat;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Belum ada materi pada filter ini.</p>';
+    return;
+  }
+
+  container.innerHTML = filtered.slice(0, 100).map(m => {
+    const k = m.konten_json;
+    const isSd = m.jenjang === 'sd_4';
+    let label = '';
+
+    if (m.kategori === 'baca') {
+      label = isSd ? `${k.emoji || '📖'} ${k.kalimat_utuh}` : `${k.emoji || '📘'} ${k.kata_utuh} (${(k.suku_kata || []).join('-')})`;
+    } else if (m.kategori === 'tulis') {
+      label = isSd ? `✍️ EYD: "${k.kata_salah}" → "${k.kata_benar}"` : `✍️ Karakter "${k.karakter}" (${k.tipe})`;
+    } else {
+      label = isSd ? `${k.emoji || '🧮'} ${k.soal_teks}` : `${k.emoji || '🔢'} ${k.angka_a} ${k.operator} ${k.angka_b} = ${k.jawaban}`;
+    }
+
+    const prog = progressCache[m.id];
+    const statusBadge = !prog
+      ? '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px]">Baru</span>'
+      : prog.status === 'lancar'
+        ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px]">Lancar (${prog.benar}x)</span>`
+        : `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[10px]">Latih Lagi (${prog.salah}x salah)</span>`;
+
+    const jenjangTag = isSd
+      ? '<span class="text-emerald-400 font-bold">Sofia (SD 4)</span>'
+      : '<span class="text-blue-400 font-bold">Sakti (TK B)</span>';
+
+    return `
+      <div class="flex items-center justify-between gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
+        <div class="min-w-0">
+          <p class="text-xs sm:text-sm font-bold text-slate-200 truncate">${label}</p>
+          <p class="text-[11px] text-slate-500">${jenjangTag} • ${m.tema} • Level ${m.level}</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          ${statusBadge}
+          <button onclick="deleteMaterial('${m.id}')" class="text-rose-400 hover:text-rose-300 text-xs px-2 py-1 rounded-lg bg-rose-500/10" title="Hapus">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function generateWithAI() {
+  const jenjang = document.getElementById('genJenjang').value;
   const kategori = document.getElementById('genKategori').value;
   const level = Number(document.getElementById('genLevel').value);
-  const tema = document.getElementById('genTema').value.trim() || 'Kendaraan';
   const jumlah = Number(document.getElementById('genJumlah').value);
+  const tema = document.getElementById('genTema').value.trim() || 'Umum';
 
   const btn = document.getElementById('btnGenerate');
   const statusEl = document.getElementById('genStatus');
@@ -62,21 +119,14 @@ async function generateWithAI(e) {
     const res = await fetch('/api/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kategori, level, tema, jumlah, pin: activePin })
+      body: JSON.stringify({ jenjang, kategori, level, tema, jumlah, pin: adminPin })
     });
 
-    const data = await res.json();
-    if (!res.ok) {
-      if (res.status === 401) {
-        sessionStorage.removeItem('calistung_admin_pin');
-        alert(data.error);
-        location.reload();
-        return;
-      }
-      throw new Error(data.error || 'Gagal generate materi');
-    }
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'Gagal menghasilkan materi');
 
-    previewList = (data.items || []).map(item => ({
+    const rowsToInsert = result.items.map(item => ({
+      jenjang,
       kategori,
       level,
       tema,
@@ -84,196 +134,27 @@ async function generateWithAI(e) {
       aktif: true
     }));
 
-    renderPreviewList();
-    statusEl.innerHTML = `<span class="text-emerald-400">✅ Berhasil membuat ${previewList.length} pratinjau soal. Silakan kurasi lalu simpan.</span>`;
+    const { error: dbErr } = await supabaseClient
+      .from('materi_calistung')
+      .insert(rowsToInsert);
+
+    if (dbErr) throw dbErr;
+
+    const childName = jenjang === 'sd_4' ? 'Sofia (Kelas 4 SD)' : 'Sakti (TK B)';
+    statusEl.className = 'text-xs text-center text-emerald-400 font-semibold';
+    statusEl.textContent = `✅ Berhasil menambahkan ${rowsToInsert.length} soal untuk ${childName} bertema "${tema}"!`;
+    await loadAdminData();
   } catch (err) {
-    statusEl.innerHTML = `<span class="text-rose-400">❌ ${err.message}</span>`;
+    statusEl.className = 'text-xs text-center text-rose-400 font-semibold';
+    statusEl.textContent = `❌ ${err.message}`;
   } finally {
     btn.disabled = false;
     btn.textContent = '✨ Buat Materi Baru Sekarang';
   }
 }
 
-function renderPreviewList() {
-  const container = document.getElementById('previewContainer');
-  const saveBar = document.getElementById('savePreviewBar');
-
-  if (previewList.length === 0) {
-    container.innerHTML = '';
-    saveBar.classList.add('hidden');
-    return;
-  }
-
-  saveBar.classList.remove('hidden');
-  container.innerHTML = previewList.map((row, idx) => {
-    const k = row.konten_json;
-    let ringkasan = '';
-    if (row.kategori === 'baca') {
-      ringkasan = `${k.emoji} <b>${k.kata_utuh}</b> → [${k.suku_kata.join(' - ')}] <span class="text-slate-400">(Pengecoh: ${k.pengecoh.join(', ')})</span>`;
-    } else if (row.kategori === 'tulis') {
-      ringkasan = `Karakter: <b class="text-amber-400 text-base">${k.karakter}</b> — <span class="text-slate-300">${k.petunjuk}</span>`;
-    } else {
-      ringkasan = `${k.emoji} ${k.cerita_singkat} <b>(${k.angka_a} ${k.operator} ${k.angka_b} = ${k.jawaban})</b>`;
-    }
-
-    return `
-      <div class="flex items-center justify-between gap-3 bg-slate-900 p-3.5 rounded-2xl border border-slate-700 text-xs sm:text-sm">
-        <div>
-          <span class="inline-block px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold uppercase text-emerald-400 mr-1.5">
-            ${row.kategori} • Lvl ${row.level}
-          </span>
-          <p class="mt-1">${ringkasan}</p>
-        </div>
-        <button onclick="removePreviewItem(${idx})" title="Hapus item ini" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500 hover:text-white font-bold text-xs">
-          ✕
-        </button>
-      </div>
-    `;
-  }).join('');
+async function deleteMaterial(id) {
+  if (!confirm('Hapus soal ini dari bank soal?')) return;
+  await supabaseClient.from('materi_calistung').delete().eq('id', id);
+  await loadAdminData();
 }
-
-function removePreviewItem(idx) {
-  previewList.splice(idx, 1);
-  renderPreviewList();
-}
-
-async function savePreviewToSupabase() {
-  if (previewList.length === 0) return;
-  const btn = document.getElementById('btnSaveDb');
-  btn.disabled = true;
-  btn.textContent = 'Menyimpan ke Supabase...';
-
-  const { error } = await supabaseClient
-    .from('materi_calistung')
-    .insert(previewList);
-
-  btn.disabled = false;
-  btn.textContent = '💾 Simpan Semua ke Bank Soal';
-
-  if (error) {
-    alert('Gagal menyimpan: ' + error.message);
-    return;
-  }
-
-  alert(`🎉 ${previewList.length} materi baru berhasil masuk ke database!`);
-  previewList = [];
-  renderPreviewList();
-  document.getElementById('genStatus').textContent = '';
-}
-
-// --- KELOLA BANK SOAL ---
-async function loadBankSoal() {
-  const filterKat = document.getElementById('filterBankKategori').value;
-  const listEl = document.getElementById('bankSoalList');
-  listEl.innerHTML = '<p class="text-slate-400 text-center py-6 text-xs">Memuat bank soal...</p>';
-
-  let query = supabaseClient
-    .from('materi_calistung')
-    .select('*')
-    .order('id', { ascending: false });
-
-  if (filterKat !== 'semua') {
-    query = query.eq('kategori', filterKat);
-  }
-
-  const { data, error } = await query;
-  if (error) {
-    listEl.innerHTML = `<p class="text-rose-400 text-center py-4 text-xs">${error.message}</p>`;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    listEl.innerHTML = '<p class="text-slate-400 text-center py-6 text-xs">Belum ada materi pada kategori ini.</p>';
-    return;
-  }
-
-  listEl.innerHTML = data.map(row => {
-    const k = row.konten_json;
-    const judul = k.kata_utuh || k.karakter || `${k.angka_a} ${k.operator} ${k.angka_b} = ${k.jawaban}`;
-    const sub = k.cerita_singkat || k.petunjuk || (k.suku_kata ? k.suku_kata.join('-') : '');
-    return `
-      <div class="flex items-center justify-between gap-3 bg-slate-900 p-3 rounded-xl border ${row.aktif ? 'border-slate-700' : 'border-slate-800 opacity-50'}">
-        <div class="text-xs">
-          <div class="flex items-center gap-2">
-            <span class="font-bold uppercase text-amber-400">${row.kategori} Lvl ${row.level}</span>
-            <span class="text-slate-500">• ${row.tema}</span>
-          </div>
-          <p class="font-bold text-slate-200 text-sm mt-0.5">${k.emoji || ''} ${judul}</p>
-          <p class="text-slate-400 text-[11px]">${sub}</p>
-        </div>
-        <button onclick="toggleMateriAktif(${row.id}, ${!row.aktif})" class="px-3 py-1.5 rounded-lg text-xs font-bold ${row.aktif ? 'bg-emerald-600/20 text-emerald-400' : 'bg-slate-700 text-slate-300'}">
-          ${row.aktif ? 'Aktif' : 'Nonaktif'}
-        </button>
-      </div>
-    `;
-  }).join('');
-}
-
-async function toggleMateriAktif(id, nextState) {
-  await supabaseClient
-    .from('materi_calistung')
-    .update({ aktif: nextState })
-    .eq('id', id);
-  loadBankSoal();
-}
-
-// --- PROGRES & MATERI PERLU LATIHAN ---
-async function loadProgresAnak() {
-  const perluEl = document.getElementById('perluLatihanList');
-  const logEl = document.getElementById('logSesiList');
-
-  // 1. Ambil materi yang statusnya 'latih_lagi'
-  const { data: progresData } = await supabaseClient
-    .from('progres_penguasaan')
-    .select('status, benar, salah, materi_calistung(kategori, level, konten_json)')
-    .eq('status', 'latih_lagi');
-
-  if (!progresData || progresData.length === 0) {
-    perluEl.innerHTML = '<p class="text-slate-400 text-xs">Belum ada materi yang ditandai perlu pengulangan khusus.</p>';
-  } else {
-    perluEl.innerHTML = progresData.map(p => {
-      const m = p.materi_calistung;
-      const k = m?.konten_json || {};
-      const label = k.kata_utuh || k.karakter || `${k.angka_a} ${k.operator} ${k.angka_b}`;
-      return `
-        <div class="flex justify-between items-center bg-amber-950/30 border border-amber-500/30 px-3 py-2 rounded-xl text-xs">
-          <span><b class="uppercase text-amber-400">${m.kategori}:</b> ${label}</span>
-          <span class="text-slate-300">Benar ${p.benar}x • Salah ${p.salah}x</span>
-        </div>
-      `;
-    }).join('');
-  }
-
-  // 2. Ambil 20 log aktivitas terakhir
-  const { data: logs } = await supabaseClient
-    .from('log_sesi')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(20);
-
-  if (!logs || logs.length === 0) {
-    logEl.innerHTML = '<p class="text-slate-400 text-xs">Belum ada riwayat sesi bermain.</p>';
-  } else {
-    logEl.innerHTML = logs.map(l => {
-      const tgl = new Date(l.created_at).toLocaleString('id-ID', {
-        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
-      });
-      return `
-        <div class="flex justify-between items-center bg-slate-900 px-3 py-2 rounded-xl border border-slate-800 text-xs">
-          <div>
-            <span class="uppercase font-bold text-blue-400 mr-1.5">[${l.kategori}]</span>
-            <span class="text-slate-200">${l.detail_soal}</span>
-            <span class="block text-[10px] text-slate-500">${tgl}</span>
-          </div>
-          <span class="font-bold text-amber-400">+${l.bintang} ⭐</span>
-        </div>
-      `;
-    }).join('');
-  }
-}
-
-function loadAdminDashboard() {
-  loadBankSoal();
-}
-
-checkInitialAuth();
