@@ -3,143 +3,135 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Orang Tua • Misi Calistung</title>
+  <title>Panel Orang Tua • Misi Sakti & Sofia</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4">
 
-  <!-- LAYAR KUNCI PIN -->
-  <div id="pinOverlay" class="fixed inset-0 bg-slate-950 flex items-center justify-center p-4 z-50">
-    <form onsubmit="submitPin(event)" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-xs text-center space-y-4 shadow-2xl">
+  <!-- MODAL LOGIN PIN ORANG TUA -->
+  <div id="pinModal" class="fixed inset-0 bg-slate-950/95 flex items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
       <div class="text-4xl">🔐</div>
-      <h1 class="text-lg font-extrabold text-amber-400">Area Orang Tua</h1>
-      <p class="text-xs text-slate-400">Masukkan PIN Admin untuk mengelola bank soal dan AI Generator</p>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" required
-        class="w-full text-center tracking-[0.5em] text-2xl font-bold bg-slate-950 border border-slate-700 rounded-2xl py-3 focus:outline-none focus:border-emerald-500" />
-      <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm shadow">
+      <h2 class="text-lg font-extrabold text-amber-400">Area Khusus Orang Tua</h2>
+      <p class="text-xs text-slate-400">Masukkan PIN Admin untuk mengelola bank soal Sakti &amp; Sofia.</p>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="Masukkan PIN..." class="w-full text-center tracking-widest text-xl font-bold bg-slate-950 border border-slate-700 rounded-2xl py-3 focus:outline-none focus:border-amber-400" />
+      <button onclick="unlockAdmin()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
         Buka Panel Admin
       </button>
-      <a href="index.html" class="block text-xs text-slate-500 hover:text-slate-300 pt-1">← Kembali ke Halaman Anak</a>
-    </form>
+      <a href="index.html" class="block text-xs text-slate-400 hover:text-white pt-1">← Kembali ke Layar Anak</a>
+    </div>
   </div>
 
-  <!-- DASHBOARD UTAMA ADMIN -->
-  <div id="adminMain" class="hidden max-w-2xl mx-auto p-4 space-y-5">
+  <!-- KONTEN UTAMA ADMIN -->
+  <div class="max-w-3xl mx-auto space-y-6">
     <header class="flex items-center justify-between bg-slate-900 p-4 rounded-2xl border border-slate-800">
       <div>
-        <h1 class="text-base sm:text-lg font-extrabold text-emerald-400">🛠️ Panel Orang Tua</h1>
-        <p class="text-xs text-slate-400">Misi Calistung TK B • Manajemen Materi Dinamis</p>
+        <h1 class="text-lg font-extrabold text-amber-400">🛠️ Panel Orang Tua</h1>
+        <p class="text-xs text-slate-400">Kelola materi Adik Sakti (TK B) &amp; Kakak Sofia (Kelas 4 SD)</p>
       </div>
-      <div class="flex items-center gap-2">
-        <a href="index.html" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold">
-          🎮 Mode Anak
-        </a>
-        <button onclick="lockAdmin()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
-          🔒 Kunci
-        </button>
+      <div class="flex gap-2">
+        <button onclick="lockAdmin()" class="bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl text-xs font-bold">🔒 Kunci</button>
+        <a href="index.html" class="bg-blue-600 hover:bg-blue-500 px-3 py-2 rounded-xl text-xs font-bold">🎮 Main</a>
       </div>
     </header>
 
-    <!-- NAVIGASI PANEL -->
-    <nav class="flex gap-2 overflow-x-auto">
-      <button id="nav-generator" onclick="switchAdminTab('generator')" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow transition">
-        ✨ AI Generator
-      </button>
-      <button id="nav-bank" onclick="switchAdminTab('bank')" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 transition">
-        📚 Bank Soal
-      </button>
-      <button id="nav-progres" onclick="switchAdminTab('progres')" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 transition">
-        📈 Progres Anak
-      </button>
-    </nav>
-
-    <!-- PANEL 1: AI GENERATOR -->
-    <section id="panel-generator" class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
-      <div>
-        <h2 class="text-base font-bold text-amber-400">Buat Soal Otomatis dengan Gemini AI</h2>
-        <p class="text-xs text-slate-400">Pilih kategori, level, dan tema kesukaan anak minggu ini.</p>
+    <!-- RINGKASAN STATISTIK -->
+    <section class="grid grid-cols-3 gap-3">
+      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 text-center">
+        <span class="text-xs text-slate-400 block">Total Materi</span>
+        <span id="statTotal" class="text-2xl font-extrabold text-blue-400">0</span>
       </div>
-
-      <form onsubmit="generateWithAI(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-        <div>
-          <label class="block text-slate-400 text-xs mb-1">Kategori Latihan</label>
-          <select id="genKategori" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5">
-            <option value="baca">🔤 Membaca (Suku Kata)</option>
-            <option value="tulis">✍️ Menulis (Huruf & Angka)</option>
-            <option value="hitung">🔢 Berhitung (Objek Konkret)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-slate-400 text-xs mb-1">Tingkat Kesulitan</label>
-          <select id="genLevel" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5">
-            <option value="1">Level 1 (Dasar / Mudah)</option>
-            <option value="2">Level 2 (Menengah)</option>
-            <option value="3">Level 3 (Tantangan TK B)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-slate-400 text-xs mb-1">Tema Kesukaan Anak</label>
-          <input id="genTema" type="text" placeholder="Contoh: Truk Konstruksi, Dinosaurus, Hewan" required
-            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5" />
-        </div>
-
-        <div>
-          <label class="block text-slate-400 text-xs mb-1">Jumlah Soal</label>
-          <select id="genJumlah" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5">
-            <option value="5">5 Soal</option>
-            <option value="8">8 Soal</option>
-            <option value="10">10 Soal</option>
-          </select>
-        </div>
-
-        <div class="sm:col-span-2 pt-2">
-          <button id="btnGenerate" type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm shadow-lg transition">
-            ✨ Buat Materi Baru Sekarang
-          </button>
-        </div>
-      </form>
-
-      <div id="genStatus" class="text-xs text-center"></div>
-
-      <!-- AREA PREVIEW HASIL AI -->
-      <div id="previewContainer" class="space-y-2.5"></div>
-
-      <div id="savePreviewBar" class="hidden pt-2">
-        <button id="btnSaveDb" onclick="savePreviewToSupabase()" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 font-bold text-sm shadow-lg">
-          💾 Simpan Semua ke Bank Soal
-        </button>
+      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 text-center">
+        <span class="text-xs text-slate-400 block">Sudah Lancar</span>
+        <span id="statLancar" class="text-2xl font-extrabold text-emerald-400">0</span>
+      </div>
+      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 text-center">
+        <span class="text-xs text-slate-400 block">Perlu Dilatih</span>
+        <span id="statLatih" class="text-2xl font-extrabold text-amber-400">0</span>
       </div>
     </section>
 
-    <!-- PANEL 2: BANK SOAL -->
-    <section id="panel-bank" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
+    <!-- AI CONTENT GENERATOR (GEMINI FLASH) -->
+    <section class="bg-slate-900 p-5 rounded-3xl border border-slate-800 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-amber-400">Daftar Materi di Database</h2>
-        <select id="filterBankKategori" onchange="loadBankSoal()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs">
-          <option value="semua">Semua Kategori</option>
-          <option value="baca">Baca</option>
-          <option value="tulis">Tulis</option>
-          <option value="hitung">Hitung</option>
-        </select>
-      </div>
-      <div id="bankSoalList" class="space-y-2 max-h-[460px] overflow-y-auto pr-1"></div>
-    </section>
-
-    <!-- PANEL 3: PROGRES ANAK -->
-    <section id="panel-progres" class="hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">
-        <h2 class="text-sm font-bold text-amber-400">🎯 Materi yang Perlu Diulang (Otomatis Diprioritaskan)</h2>
-        <div id="perluLatihanList" class="space-y-2"></div>
+        <h2 class="font-extrabold text-base text-purple-400">✨ AI Pembuat Soal Otomatis (Gemini)</h2>
+        <span class="text-[11px] bg-purple-500/15 text-purple-300 px-2.5 py-1 rounded-full font-semibold">Auto-Save ke DB</span>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">
-        <h2 class="text-sm font-bold text-emerald-400">🕒 Riwayat Aktivitas Terakhir</h2>
-        <div id="logSesiList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Profil Anak / Jenjang</label>
+          <select id="genJenjang" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm font-bold text-amber-300">
+            <option value="tk_b">👦 Sakti • TK B</option>
+            <option value="sd_4">👧 Sofia • Kelas 4 SD</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Kategori Misi</label>
+          <select id="genKategori" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm">
+            <option value="baca">📖 Baca / Susun Kalimat</option>
+            <option value="tulis">✍️ Tulis / Detektif EYD</option>
+            <option value="hitung">🧮 Hitung / Logika Matematika</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Tingkat Kesulitan</label>
+          <select id="genLevel" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm">
+            <option value="1">Level 1 (Dasar)</option>
+            <option value="2">Level 2 (Menengah)</option>
+            <option value="3">Level 3 (Tantangan)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Jumlah Soal</label>
+          <select id="genJumlah" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm">
+            <option value="5">5 Soal Baru</option>
+            <option value="8">8 Soal Baru</option>
+            <option value="10">10 Soal Baru</option>
+          </select>
+        </div>
       </div>
+
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Tema Kesukaan Anak</label>
+        <input type="text" id="genTema" placeholder="Contoh: Tata Surya, Pahlawan, Traktor, Hewan Laut..." value="Tata Surya & Sains" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm" />
+      </div>
+
+      <button onclick="generateWithAI()" id="btnGenerate" class="w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-500 font-extrabold text-sm shadow-lg transition">
+        ✨ Buat Materi Baru Sekarang
+      </button>
+      <p id="genStatus" class="text-xs text-center text-slate-400"></p>
     </section>
+
+    <!-- DAFTAR BANK SOAL & STATUS PENGUASAAN -->
+    <section class="bg-slate-900 p-5 rounded-3xl border border-slate-800 space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h2 class="font-extrabold text-base text-slate-200">📚 Bank Soal &amp; Status Penguasaan</h2>
+        <div class="flex gap-2">
+          <select id="filterJenjang" onchange="renderMaterialList()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-300">
+            <option value="all">Semua Anak</option>
+            <option value="tk_b">👦 Sakti (TK B)</option>
+            <option value="sd_4">👧 Sofia (Kelas 4)</option>
+          </select>
+          <select id="filterKategori" onchange="renderMaterialList()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs">
+            <option value="all">Semua Misi</option>
+            <option value="baca">Baca / Kalimat</option>
+            <option value="tulis">Tulis / EYD</option>
+            <option value="hitung">Hitung / Logika</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="materialList" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+    </section>
+
+    <footer class="text-center text-[11px] text-slate-500 py-2">
+      Untuk Adik <span class="text-blue-400 font-bold">Sakti</span> &amp; Kakak <span class="text-emerald-400 font-bold">Sofia</span> • Created with ❤️ by Roziq
+    </footer>
   </div>
 
   <script src="js/config.js"></script>
