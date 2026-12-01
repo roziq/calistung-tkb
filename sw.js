@@ -1,5 +1,5 @@
 // sw.js
-const CACHE_NAME = 'calistung-tkb-v3';
+const CACHE_NAME = 'calistung-tkb-v5';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
