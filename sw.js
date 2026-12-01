@@ -1,5 +1,5 @@
 // sw.js
-const CACHE_NAME = 'calistung-tkb-v2';
+const CACHE_NAME = 'calistung-tkb-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -13,7 +13,6 @@ const STATIC_ASSETS = [
   '/js/admin-panel.js'
 ];
 
-// Install: simpan aset inti ke cache
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
@@ -21,7 +20,6 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activate: bersihkan cache versi lama (v1)
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -33,7 +31,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: lewati request API dinamis (/api/* termasuk /api/tts & /api/generate, serta Supabase)
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
