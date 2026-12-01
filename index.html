@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Misi Calistung TK B</title>
+
+  <!-- Konfigurasi PWA (Tahap 4) -->
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+
+  <!-- Tailwind CSS, Supabase SDK, & Custom CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="css/custom.css" />
@@ -52,103 +63,4 @@
   </nav>
 
   <!-- KONTEN PERMAINAN -->
-  <main class="flex-1 max-w-xl mx-auto w-full p-4 flex flex-col justify-between">
-
-    <!-- MISI 1: MEMBACA -->
-    <section id="sec-baca" class="space-y-4">
-      <div class="bg-slate-900 rounded-3xl p-5 text-center border border-slate-800 shadow-xl">
-        <span id="bacaTemaBadge" class="inline-block px-3 py-1 rounded-full bg-blue-500/15 text-blue-400 text-[11px] font-bold uppercase tracking-wider mb-2">
-          Memuat...
-        </span>
-        <div id="wordEmoji" class="text-7xl my-2">⚽</div>
-        <button onclick="speakCurrentWord()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3.5 py-1.5 rounded-full text-slate-200 mb-3">
-          🔊 Dengar Kata
-        </button>
-
-        <div id="syllableSlots" class="flex justify-center gap-2.5 my-3 flex-wrap"></div>
-        <p id="bacaFeedback" class="text-sm font-semibold h-6 text-emerald-400"></p>
-      </div>
-
-      <div class="bg-slate-900/70 rounded-3xl p-4 border border-slate-800">
-        <p class="text-xs text-slate-400 text-center mb-3">Ketuk suku kata secara berurutan:</p>
-        <div id="syllableChoices" class="grid grid-cols-2 gap-3"></div>
-      </div>
-
-      <button onclick="loadNextBaca()" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 font-bold text-sm shadow-lg">
-        Kata Berikutnya ➡️
-      </button>
-    </section>
-
-    <!-- MISI 2: MENULIS -->
-    <section id="sec-tulis" class="hidden space-y-4">
-      <div class="bg-slate-900 rounded-3xl p-4 border border-slate-800 shadow-xl">
-        <div class="flex items-start justify-between gap-2 mb-3">
-          <div>
-            <span id="tulisBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[11px] font-bold uppercase mb-1">
-              Papan Pasir
-            </span>
-            <p id="tulisPetunjuk" class="text-xs text-slate-300 leading-relaxed">Ikuti garis dengan jari telunjuk</p>
-          </div>
-          <button onclick="speakTulisHint()" class="shrink-0 bg-slate-800 hover:bg-slate-700 p-2.5 rounded-xl text-sm" title="Dengar Petunjuk">
-            🔊
-          </button>
-        </div>
-
-        <div class="relative sand-board border-2 border-dashed border-amber-500/40 rounded-2xl overflow-hidden flex items-center justify-center">
-          <canvas id="traceCanvas" width="340" height="320" class="w-full h-80 cursor-crosshair"></canvas>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2.5 mt-4">
-          <button onclick="TactileBoard.reset()" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-xs sm:text-sm">
-            🧹 Hapus
-          </button>
-          <button onclick="loadNextTulis()" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-xs sm:text-sm">
-            ⏭️ Lewati
-          </button>
-          <button onclick="finishTracing()" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs sm:text-sm shadow">
-            ✅ Selesai
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- MISI 3: BERHITUNG -->
-    <section id="sec-hitung" class="hidden space-y-4">
-      <div class="bg-slate-900 rounded-3xl p-5 text-center border border-slate-800 shadow-xl">
-        <span id="hitungBadge" class="inline-block px-3 py-1 rounded-full bg-purple-500/15 text-purple-400 text-[11px] font-bold uppercase tracking-wider mb-2">
-          Memuat...
-        </span>
-        <div class="flex items-center justify-center gap-2 mb-3">
-          <p id="mathQuestionText" class="text-sm sm:text-base font-semibold text-slate-200"></p>
-          <button onclick="speakMathQuestion()" class="shrink-0 bg-slate-800 hover:bg-slate-700 p-2 rounded-xl text-xs" title="Bacakan Soal">
-            🔊
-          </button>
-        </div>
-
-        <div class="flex items-center justify-center gap-3 flex-wrap bg-slate-950 p-4 rounded-2xl border border-slate-800 min-h-[110px]">
-          <div id="groupA" class="flex flex-wrap gap-1.5 justify-center text-3xl"></div>
-          <span id="mathOperator" class="text-2xl font-extrabold text-amber-400 px-2">+</span>
-          <div id="groupB" class="flex flex-wrap gap-1.5 justify-center text-3xl"></div>
-        </div>
-
-        <p id="mathFeedback" class="text-sm font-semibold h-6 mt-3 text-emerald-400"></p>
-      </div>
-
-      <div id="mathChoices" class="grid grid-cols-3 gap-3"></div>
-
-      <button onclick="loadNextHitung()" class="w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-500 font-bold text-sm shadow-lg">
-        Soal Berikutnya ➡️
-      </button>
-    </section>
-
-  </main>
-
-  <footer class="text-center text-[11px] text-slate-600 py-2.5">
-    Sesi ideal: 10–15 menit per hari didampingi orang tua
-  </footer>
-
-  <script src="js/config.js"></script>
-  <script src="js/canvas-tactile.js"></script>
-  <script src="js/game-engine.js"></script>
-</body>
-</html>
+  <main class="flex-1 max-w-xl mx-auto w-full p-4 flex flex-
