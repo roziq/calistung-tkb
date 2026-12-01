@@ -1,0 +1,19 @@
+{
+  "name": "Misi Calistung TK B",
+  "short_name": "Calistung",
+  "description": "Aplikasi belajar membaca, menulis, dan berhitung berbasis permainan untuk anak TK B.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
