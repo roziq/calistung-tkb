@@ -3,20 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <!-- Di dalam <head> -->
-<title>Banawa Sekar • Misi Belajar Sakti & Sofia</title>
-<link rel="manifest" href="manifest.json" />
-<link rel="icon" type="image/png" href="icons/banawasekar-icon.png" />
-<link rel="apple-touch-icon" href="icons/banawasekar-icon.png" />
+  <title>Banawa Sekar • Misi Belajar Sakti & Sofia</title>
 
-  <!-- Konfigurasi PWA -->
+  <!-- Konfigurasi PWA & Logo Banawa Sekar -->
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
-  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <link rel="icon" type="image/png" href="icons/banawasekar-icon.png" />
+  <link rel="apple-touch-icon" href="icons/banawasekar-icon.png" />
 
   <!-- Tailwind CSS, Supabase SDK, & Custom CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -25,63 +21,70 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
 
-  <!-- LAYAR PILIH PROFIL PEMAIN -->
+  <!-- LAYAR PILIH PROFIL PEMAIN (SAKTI & SOFIA) -->
   <div id="profileOverlay" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl text-center space-y-5">
-      <div>
-        <span class="text-4xl block mb-2">🚀</span>
-        <h2 class="text-xl font-extrabold text-amber-400">Siapa yang Belajar Hari Ini?</h2>
-        <p class="text-xs text-slate-400 mt-1">Pilih profil pemain agar soal & bintang sesuai jenjang</p>
+      <div class="space-y-2">
+        <div class="banawa-card-header w-full max-w-[290px] mx-auto px-4 py-3.5 rounded-2xl">
+          <img src="icons/banawasekar.png" alt="Logo Banawa Sekar" class="banawa-logo-glow w-full h-24 object-contain mx-auto" />
+        </div>
+        <h2 class="text-lg font-extrabold text-amber-400 tracking-wide pt-1">Siapa yang Belajar Hari Ini?</h2>
+        <p class="text-[11px] text-slate-400">Muhammad Banawa Sakti &amp; Sofia Adzillah Sekar</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <button onclick="selectProfile('tk_b')" class="group bg-slate-950 hover:bg-blue-950/50 border-2 border-slate-800 hover:border-blue-500 rounded-2xl p-5 text-center transition active:scale-95">
           <span class="text-5xl block mb-2">👦</span>
           <span class="block font-extrabold text-base text-blue-400">Sakti (TK B)</span>
-          <span class="block text-[11px] text-slate-400 mt-1">Suku Kata, Papan Pasir & Hitung Dasar</span>
+          <span class="block text-[11px] text-slate-400 mt-1">Muhammad Banawa Sakti</span>
           <span id="previewStarsTk" class="inline-block mt-3 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-xs font-bold">⭐ 0</span>
         </button>
 
         <button onclick="selectProfile('sd_4')" class="group bg-slate-950 hover:bg-emerald-950/50 border-2 border-slate-800 hover:border-emerald-500 rounded-2xl p-5 text-center transition active:scale-95">
           <span class="text-5xl block mb-2">👧</span>
           <span class="block font-extrabold text-base text-emerald-400">Sofia (Kelas 4)</span>
-          <span class="block text-[11px] text-slate-400 mt-1">Kalimat S-P-O-K, Detektif EYD & Logika</span>
+          <span class="block text-[11px] text-slate-400 mt-1">Sofia Adzillah Sekar</span>
           <span id="previewStarsSd" class="inline-block mt-3 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-xs font-bold">⭐ 0</span>
         </button>
       </div>
 
       <div class="pt-1">
-        <a href="admin.html" class="text-xs text-slate-500 hover:text-slate-300 underline">🔐 Panel Orang Tua & AI Generator</a>
+        <a href="admin.html" class="text-xs text-slate-500 hover:text-slate-300 underline">🔐 Panel Orang Tua &amp; AI Generator</a>
       </div>
     </div>
   </div>
 
   <!-- HEADER & KONTROL SESI -->
-  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
-    <div>
-      <div class="flex items-center gap-2">
-        <h1 id="appTitle" class="text-sm sm:text-base font-extrabold tracking-wide text-amber-400">🚀 MISI SAKTI</h1>
-        <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-      </div>
-      <div class="flex items-center gap-2 mt-1 flex-wrap">
-        <button onclick="openProfilePicker()" id="profileBadgeBtn" class="bg-blue-600/20 text-blue-300 border border-blue-500/40 text-[11px] font-bold px-2 py-0.5 rounded-lg hover:bg-blue-600/30">
-          👦 Sakti (TK B) ▾
-        </button>
-        <select id="levelSelect" onchange="changeLevel(this.value)" aria-label="Pilih Level" class="bg-slate-800 text-[11px] font-bold text-slate-200 rounded-lg px-2 py-0.5 border border-slate-700">
-          <option value="1">Level 1 (Dasar)</option>
-          <option value="2">Level 2 (Menengah)</option>
-          <option value="3">Level 3 (Tantangan)</option>
-        </select>
-        <a href="admin.html" class="text-[11px] text-slate-500 hover:text-slate-300 underline">Orang Tua</a>
+  <header class="bg-slate-900 border-b border-slate-800 px-3 sm:px-4 py-2.5 flex items-center justify-between sticky top-0 z-10">
+    <div class="flex items-center gap-2.5">
+      <button onclick="openProfilePicker()" class="banawa-card-header shrink-0 px-2.5 py-1.5 rounded-xl transition active:scale-95" title="Ganti Pemain • Banawa Sekar">
+        <img src="icons/banawasekar.png" alt="Banawa Sekar" class="banawa-logo-glow h-8 w-20 object-contain" />
+      </button>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <h1 id="appTitle" class="text-xs sm:text-sm font-extrabold tracking-wide text-amber-400">MISI SAKTI</h1>
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        </div>
+        <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+          <button onclick="openProfilePicker()" id="profileBadgeBtn" class="bg-blue-600/20 text-blue-300 border border-blue-500/40 text-[11px] font-bold px-2 py-0.5 rounded-lg hover:bg-blue-600/30">
+            👦 Sakti (TK B) ▾
+          </button>
+          <select id="levelSelect" onchange="changeLevel(this.value)" aria-label="Pilih Level" class="bg-slate-800 text-[11px] font-bold text-slate-200 rounded-lg px-1.5 py-0.5 border border-slate-700">
+            <option value="1">Level 1</option>
+            <option value="2">Level 2</option>
+            <option value="3">Level 3</option>
+          </select>
+          <a href="admin.html" class="text-[11px] text-slate-500 hover:text-slate-300 underline">Admin</a>
+        </div>
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
-      <div class="bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 text-center">
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <div class="bg-slate-950 px-2.5 py-1 rounded-xl border border-slate-800 text-center">
         <span class="text-[10px] text-slate-400 block">Bintang</span>
-        <span id="starCount" class="font-bold text-amber-400 text-sm">⭐ 0</span>
+        <span id="starCount" class="font-bold text-amber-400 text-xs sm:text-sm">⭐ 0</span>
       </div>
-      <button onclick="toggleTimer()" id="timerBtn" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-2 rounded-xl text-xs font-bold shadow">
+      <button onclick="toggleTimer()" id="timerBtn" class="bg-emerald-600 hover:bg-emerald-500 px-2.5 py-2 rounded-xl text-xs font-bold shadow">
         ⏱️ 10:00
       </button>
     </div>
@@ -225,9 +228,11 @@
   </main>
 
   <!-- FOOTER & KREDIT -->
-  <footer class="text-center text-[11px] text-slate-500 py-3 space-y-1">
+  <footer class="text-center text-[11px] text-slate-500 py-3 px-4 space-y-1">
     <p id="footerTip">Sesi ideal: 10–15 menit per hari didampingi orang tua</p>
-    <p class="text-slate-400 font-medium">Untuk Adik <span class="text-blue-400 font-bold">Sakti</span> &amp; Kakak <span class="text-emerald-400 font-bold">Sofia</span> • Created with ❤️ by Roziq</p>
+    <p class="text-slate-400 font-medium">
+      <span class="text-amber-400 font-bold">Banawa Sekar</span> • Untuk <span class="text-blue-400 font-bold">Muhammad Banawa Sakti</span> &amp; <span class="text-emerald-400 font-bold">Sofia Adzillah Sekar</span> • Created with ❤️ by Roziq
+    </p>
   </footer>
 
   <!-- SCRIPTS APLIKASI & REGISTRASI PWA -->
