@@ -70,6 +70,7 @@ export async function onRequestPost(context) {
       contents: [{ parts: [{ text: promptInstruction }] }],
       generationConfig: {
         temperature: 0.7,
+        thinkingConfig: { thinkingBudget: 0 },
         responseMimeType: 'application/json',
         responseSchema: {
           type: 'ARRAY',
@@ -78,10 +79,10 @@ export async function onRequestPost(context) {
       }
     });
 
-    // 4. Daftar model berurutan (auto-fallback jika model utama 503/sibuk)
+    // 4. Urutan model (prioritaskan model cepat agar tidak timeout 524)
     const candidateModels = [
-      'gemini-3.8-flash',
       'gemini-3.8-flash-lite',
+      'gemini-3.8-flash',
       'gemini-2.5-flash-lite'
     ];
 
@@ -90,35 +91,45 @@ export async function onRequestPost(context) {
 
     for (const model of candidateModels) {
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_API_KEY}`;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 18000); // Maksimal 18 detik per model
 
-      const geminiRes = await fetch(geminiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: requestPayload
-      });
-
-      if (geminiRes.ok) {
-        const geminiData = await geminiRes.json();
-        const rawJsonText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-        const items = JSON.parse(rawJsonText);
-
-        return new Response(JSON.stringify({ items, model_used: model }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' }
+      try {
+        const geminiRes = await fetch(geminiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: requestPayload,
+          signal: controller.signal
         });
-      }
+        clearTimeout(timeoutId);
 
-      lastStatus = geminiRes.status;
-      lastErrorText = await geminiRes.text();
+        if (geminiRes.ok) {
+          const geminiData = await geminiRes.json();
+          const rawJsonText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+          const items = JSON.parse(rawJsonText);
 
-      // Jika error bukan 503 (sibuk), 429 (rate limit), atau 404 (model tidak tersedia), hentikan loop
-      if (![503, 429, 404].includes(lastStatus)) {
-        break;
+          return new Response(JSON.stringify({ items, model_used: model }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+
+        lastStatus = geminiRes.status;
+        lastErrorText = await geminiRes.text();
+
+        // Lanjut ke model cadangan jika sibuk (503), timeout (524/504), limit (429), atau tidak ditemukan (404)
+        if (![503, 524, 504, 429, 404].includes(lastStatus)) {
+          break;
+        }
+      } catch (fetchErr) {
+        clearTimeout(timeoutId);
+        lastStatus = 524;
+        lastErrorText = `Timeout pada ${model}: ${fetchErr.message}`;
       }
     }
 
     return new Response(
-      JSON.stringify({ error: `Semua model sedang sibuk (${lastStatus}). Coba klik lagi dalam beberapa detik. Detail: ${lastErrorText}` }),
+      JSON.stringify({ error: `Gagal meracik soal (${lastStatus}). Coba klik lagi dalam beberapa detik. Detail: ${lastErrorText}` }),
       { status: 502, headers: { 'Content-Type': 'application/json' } }
     );
   } catch (err) {
