@@ -1,13 +1,12 @@
 {
-  "name": "Misi Calistung TK B",
-  "short_name": "Calistung",
-  "description": "Aplikasi belajar membaca, menulis, dan berhitung berbasis permainan untuk anak TK B.",
+  "name": "Misi Belajar Sakti & Sofia",
+  "short_name": "Sakti & Sofia",
+  "description": "Aplikasi belajar interaktif membaca, menulis, EYD, dan logika matematika untuk Adik Sakti (TK B) dan Kakak Sofia (Kelas 4 SD).",
   "start_url": "/index.html",
-  "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#020617",
   "theme_color": "#0f172a",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "/icons/icon.svg",
